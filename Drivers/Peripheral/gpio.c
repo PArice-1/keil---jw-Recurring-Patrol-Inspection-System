@@ -139,3 +139,41 @@ void gpio_toggle(gpio_t* gpio) {
 
     port->ODR ^= pin_mask; // 直接异或翻转输出数据寄存器对应位
 }
+
+
+// 设置EXTI中断触发方式
+void gpio_set_exti_trigger(gpio_t* gpio, uint32_t trigger, uint8_t preemption_priority, uint8_t sub_priority) {
+    // AFIO 初始化
+    RCC_APB2PeriphClockCmd(RCC_APB2Periph_AFIO, ENABLE);
+
+    uint8_t port_source = gpio->port; // 端口号即为端口源
+    uint8_t pin_source = gpio->pin;   // 引脚号即为引脚源
+
+    // 配置 EXTI 线与 GPIO 端口和引脚的连接
+    GPIO_EXTILineConfig(port_source, pin_source);
+
+    // 配置 EXTI 触发方式
+    EXTI_InitTypeDef exti_init;
+    exti_init.EXTI_Line = (1UL << gpio->pin);
+    exti_init.EXTI_Mode = EXTI_Mode_Interrupt;
+    exti_init.EXTI_Trigger = trigger; // EXTI_Trigger_Rising, EXTI_Trigger_Falling, or EXTI_Trigger_Rising_Falling
+    exti_init.EXTI_LineCmd = ENABLE;
+    EXTI_Init(&exti_init);
+
+    // 配置 NVIC 中断优先级和使能
+    uint8_t irq_channel;
+    if (gpio->pin <= P4) {
+        irq_channel = EXTI0_IRQn + gpio->pin; // EXTI0_IRQn, EXTI1_IRQn, ..., EXTI4_IRQn
+    } else if (gpio->pin <= P9) {
+        irq_channel = EXTI9_5_IRQn; // EXTI5_9_IRQn
+    } else {
+        irq_channel = EXTI15_10_IRQn; // EXTI10_15_IRQn
+    }
+
+    NVIC_InitTypeDef nvic_init;
+    nvic_init.NVIC_IRQChannel = irq_channel;
+    nvic_init.NVIC_IRQChannelPreemptionPriority = preemption_priority;
+    nvic_init.NVIC_IRQChannelSubPriority = sub_priority;
+    nvic_init.NVIC_IRQChannelCmd = ENABLE;
+    NVIC_Init(&nvic_init);
+}

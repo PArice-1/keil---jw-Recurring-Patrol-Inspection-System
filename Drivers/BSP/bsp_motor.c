@@ -1,9 +1,8 @@
-﻿#include "bsp_motor.h"
+﻿#include "bsp.h"
+#include "bsp_motor.h"
 #include "timer.h"
 #include "gpio.h"
 
-extern gpio_t limit_switch_right_gpio;
-extern gpio_t limit_switch_left_gpio;
 
 static gpio_t dir_gpio = {
         .port = MOTOR_DIR_GPIO_PORT,
@@ -75,10 +74,13 @@ void motor_set_speed(Motor_t *motor, uint16_t speed) {
 
 
 void motor_stop(Motor_t *motor) {
+    motor->Motor_En = DIS;
+    motor_control(motor); // 确保控制信号正确
     MotorPWM_Stop();
 }
 
 void motor_start(Motor_t *motor) {
+    motor->Motor_En = ENA;
     motor_control(motor); // 确保控制信号正确
     motor_set_direction(motor, motor->Motor_Dir); // 设置方向
     motor_set_speed(motor, motor->Speed); // 设置速度
@@ -91,6 +93,7 @@ void motor_set_direction(Motor_t *motor, Motor_Dir_e direction) {
 }
 
 void motor_control(Motor_t *motor) {
-    // 设置电机方向
     gpio_write(&en_gpio, motor->Motor_En == ENA ? 0 : 1);
 }
+
+

@@ -534,6 +534,13 @@
         </Group>
         <Group>
           <GroupName>Utils</GroupName>
+          <Files>
+            <File>
+              <FileName>util_systick.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Utils\util_systick.c</FilePath>
+            </File>
+          </Files>
         </Group>
         <Group>
           <GroupName>Drivers/Peripherals</GroupName>
@@ -557,6 +564,11 @@
               <FileName>bsp_motor.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\Drivers\BSP\bsp_motor.c</FilePath>
+            </File>
+            <File>
+              <FileName>bsp_limit_switch.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Drivers\BSP\bsp_limit_switch.c</FilePath>
             </File>
           </Files>
         </Group>

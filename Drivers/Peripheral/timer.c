@@ -81,7 +81,7 @@ static void _tim_nvic_config(timer_num_t timer)
     IRQn_Type irq = _get_tim_channel_irq(timer);
 
     NVIC_InitStructure.NVIC_IRQChannel = irq;
-    NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 1;
+    NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 5; // 最高优先级
     NVIC_InitStructure.NVIC_IRQChannelSubPriority = 0;
     NVIC_InitStructure.NVIC_IRQChannelCmd = ENABLE;
     NVIC_Init(&NVIC_InitStructure);
@@ -264,23 +264,3 @@ void MotorPWM_SetARR(uint16_t ARR) {
 }
 
 
-// =====================================================================
-// 定时器中断服务函数 → PWM 每发一个脉冲就进来一次 +1
-// =====================================================================
-void TIM2_IRQHandler(void)
-{
-    if(TIM_GetITStatus(TIM2, TIM_IT_Update) != RESET)
-    {
-        motor.Pulse_Count++; // 每产生一个PWM脉冲，计数器 +1
-        if (motor.Pulse_Count >= motor.Pulse_Max) {
-            motor.Pulse_Count = 0; // 重置计数器
-            motor.Laps_count++; // 转圈计数 +1
-            if (PULSE_NUM == 3) { // 没三圈测试一次
-                motor.Motor_Flag = 1; // 到达位置
-            }
-        }
-        TIM_ClearITPendingBit(TIM2, TIM_IT_Update);
-    }
-}
-
-// ============================ end of motor PWM =========================================

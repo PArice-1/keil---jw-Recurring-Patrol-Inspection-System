@@ -50,4 +50,6 @@ void gpio_write(gpio_t* gpio, uint8_t value);
 uint8_t gpio_read(gpio_t* gpio);
 void gpio_toggle(gpio_t* gpio);
 
+void gpio_set_exti_trigger(gpio_t* gpio, uint32_t trigger, uint8_t preemption_priority, uint8_t sub_priority);
+
 #endif /* __GPIO_H */
