@@ -540,6 +540,11 @@
               <FileType>1</FileType>
               <FilePath>.\Utils\util_systick.c</FilePath>
             </File>
+            <File>
+              <FileName>util_crc.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Utils\util_crc.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -555,6 +560,16 @@
               <FileType>1</FileType>
               <FilePath>.\Drivers\Peripheral\timer.c</FilePath>
             </File>
+            <File>
+              <FileName>usart.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Drivers\Peripheral\usart.c</FilePath>
+            </File>
+            <File>
+              <FileName>dma.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Drivers\Peripheral\dma.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -569,6 +584,11 @@
               <FileName>bsp_limit_switch.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\Drivers\BSP\bsp_limit_switch.c</FilePath>
+            </File>
+            <File>
+              <FileName>bsp_sensor.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Drivers\BSP\bsp_sensor.c</FilePath>
             </File>
           </Files>
         </Group>

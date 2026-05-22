@@ -29,3 +29,8 @@
 .\objects\stm32f10x_it.o: .\Libraries\STM32F10x_StdPeriph_Driver\inc\stm32f10x_usart.h
 .\objects\stm32f10x_it.o: .\Libraries\STM32F10x_StdPeriph_Driver\inc\stm32f10x_wwdg.h
 .\objects\stm32f10x_it.o: .\Libraries\STM32F10x_StdPeriph_Driver\inc\misc.h
+.\objects\stm32f10x_it.o: .\Drivers\BSP\bsp.h
+.\objects\stm32f10x_it.o: .\Drivers\BSP\bsp_motor.h
+.\objects\stm32f10x_it.o: .\Drivers\BSP\bsp_limit_switch.h
+.\objects\stm32f10x_it.o: .\Drivers\Peripheral\gpio.h
+.\objects\stm32f10x_it.o: .\Drivers\BSP\bsp_sensor.h

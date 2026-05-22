@@ -236,3 +236,21 @@ void SysTick_Handler(void) // 1ms 中断一次
 
     // ============ end of lw ===========
 }
+
+/*USART1*/
+// 中断服务函数
+void USART1_IRQHandler(void) {
+    if (USART_GetITStatus(USART1, USART_IT_IDLE) != RESET)
+    {
+        // 清除IDLE中断标志
+        uint32_t temp;
+        temp = USART1->SR; // 读取SR寄存器
+        temp = USART1->DR; // 读取DR寄存器，完成清除
+        (void)temp; // 防止编译器优化掉
+
+        // 关闭DMA，获取接收数据长度，处理数据
+        DMA_Cmd(SENSOR_DMA_RX_CHANNEL, DISABLE);
+        received_len = SENSOR_DMA_RX_BUFFER_SIZE - DMA_GetCurrDataCounter(SENSOR_DMA_RX_CHANNEL);
+        re_flag = 1; // 设置接收完成标志
+    }
+}

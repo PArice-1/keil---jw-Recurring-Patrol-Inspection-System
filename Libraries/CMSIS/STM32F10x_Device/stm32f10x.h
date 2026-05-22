@@ -8323,7 +8323,7 @@ typedef struct
 }
 #endif
 
-#endif 
+#endif /* __STM32F10X_ETH_H */
 
 /**
   * @}

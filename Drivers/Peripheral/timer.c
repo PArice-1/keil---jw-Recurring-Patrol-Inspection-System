@@ -213,7 +213,7 @@ void MotorPWM_Init(uint16_t PSC, uint16_t ARR) {
 void MotorPWM_SetDuty(uint16_t duty) {
     if (duty > 100) duty = 100;
 
-    uint32_t arr = TIM_GetAutoReload(MOTOR_PWM_TIM);
+    uint32_t arr = MOTOR_PWM_TIM -> ARR;
     uint32_t compare;
 
     if (duty == 0) {

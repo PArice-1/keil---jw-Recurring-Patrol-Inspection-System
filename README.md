@@ -27,6 +27,12 @@
   - **PB11**: 控制电机使能
 - **重要文件**：`Drivers/Peripheral/gpio.c/.h`、`Drivers/Peripheral/timer.c/.h`、`Drivers/BSP/bsp_motor.c/.h`
 
+### 采集超声波数据和温度数据
+- **使用资源**：GPIO, USART
+- **描述**：
+  - 上层cpu发送modebus协议内容，分组使用usart发送给传感器
+  - usart接受中断每次接受一个字节的数据，进入中断之后，处理这个字节，然后状态机进行转移
+
 ---
 
 ## 当前电机运行逻辑检查结果（2026-05-19）
