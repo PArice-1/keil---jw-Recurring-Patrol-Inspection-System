@@ -33,4 +33,7 @@
 .\objects\main.o: .\Drivers\BSP\bsp_limit_switch.h
 .\objects\main.o: .\Drivers\Peripheral\gpio.h
 .\objects\main.o: .\Drivers\BSP\bsp_sensor.h
+.\objects\main.o: .\Drivers\BSP\bsp_usart_out_data.h
 .\objects\main.o: Application\app_sensor.h
+.\objects\main.o: .\Utils\util_systick.h
+.\objects\main.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdio.h

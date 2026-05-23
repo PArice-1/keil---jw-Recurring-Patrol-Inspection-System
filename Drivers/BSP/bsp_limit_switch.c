@@ -50,7 +50,7 @@ void limit_switch_trrigered_action(Motor_t* motor) {
         LSW_IDLE = 0,
         LSW_STOPPED,
         LSW_DIR_CHANGED,
-        LSW_WAIT_RELEASE,
+        // LSW_WAIT_RELEASE,
         LSW_STARTING
     } lsw_state_t;
 
@@ -76,21 +76,21 @@ void limit_switch_trrigered_action(Motor_t* motor) {
             Motor_Dir_e change_dir = (motor->Motor_Dir == FORWARD) ? BACKWARD : FORWARD;
             motor_set_direction(motor, change_dir);
             wait_counter = 0;
-            state = LSW_WAIT_RELEASE;
+            state = LSW_STARTING;
             break;
         }
 
-        case LSW_WAIT_RELEASE:
-            // 非阻塞等待：当所有限位开关恢复为未按下(即返回 1) 时继续
-            if (limit_switch_get_state(RIGHT_LIMIT_SWITCH) == 1 && limit_switch_get_state(LEFT_LIMIT_SWITCH) == 1) {
-                state = LSW_STARTING;
-            } else {
-                // 防止永久卡死：在多次轮询后强制继续
-                if (++wait_counter > 5000) { // 约一个安全上限（调用频率相关）
-                    state = LSW_STARTING;
-                }
-            }
-            break;
+        // case LSW_WAIT_RELEASE:
+        //     // 非阻塞等待：当所有限位开关恢复为未按下(即返回 1) 时继续
+        //     if (limit_switch_get_state(RIGHT_LIMIT_SWITCH) == 1 && limit_switch_get_state(LEFT_LIMIT_SWITCH) == 1) {
+        //         state = LSW_STARTING;
+        //     } else {
+        //         // 防止永久卡死：在多次轮询后强制继续
+        //         if (++wait_counter > 5000) { // 约一个安全上限（调用频率相关）
+        //             state = LSW_STARTING;
+        //         }
+        //     }
+        //     break;
 
         case LSW_STARTING:
             motor_start(motor);

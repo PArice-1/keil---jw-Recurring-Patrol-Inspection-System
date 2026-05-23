@@ -35,6 +35,7 @@
 ".\objects\bsp_motor.o"
 ".\objects\bsp_limit_switch.o"
 ".\objects\bsp_sensor.o"
+".\objects\bsp_usart_out_data.o"
 ".\objects\app_sensor.o"
 ".\objects\main.o"
 --strict --scatter ".\Objects\Prj.sct"

@@ -33,5 +33,7 @@
 .\objects\app_sensor.o: .\Drivers\BSP\bsp_limit_switch.h
 .\objects\app_sensor.o: .\Drivers\Peripheral\gpio.h
 .\objects\app_sensor.o: .\Drivers\BSP\bsp_sensor.h
+.\objects\app_sensor.o: .\Drivers\BSP\bsp_usart_out_data.h
 .\objects\app_sensor.o: Application\app_sensor.h
 .\objects\app_sensor.o: .\Utils\util_crc.h
+.\objects\app_sensor.o: .\Utils\util_systick.h

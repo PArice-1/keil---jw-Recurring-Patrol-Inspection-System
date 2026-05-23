@@ -200,8 +200,8 @@ void EXTI15_10_IRQHandler(void) {
   * @param  None
   * @retval None
   */
-#define DETECTION_NUM 5
-#define ACCEPTION_MIN_NUM 4
+#define DETECTION_NUM 20
+#define ACCEPTION_MIN_NUM 18
 
 void SysTick_Handler(void) // 1ms ÷–∂œ“ª¥Œ
 {

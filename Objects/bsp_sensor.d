@@ -34,4 +34,5 @@
 .\objects\bsp_sensor.o: Drivers\BSP\bsp_limit_switch.h
 .\objects\bsp_sensor.o: .\Drivers\Peripheral\gpio.h
 .\objects\bsp_sensor.o: Drivers\BSP\bsp_sensor.h
+.\objects\bsp_sensor.o: Drivers\BSP\bsp_usart_out_data.h
 .\objects\bsp_sensor.o: .\Drivers\Peripheral\dma.h
