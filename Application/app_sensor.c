@@ -32,6 +32,8 @@ static uint32_t app_sensor_next_cycle_tick = 0;
 /* Static 内部函数 */
 /* =================================================================== */
 
+static void _app_sensor_send_frame(uint8_t addr, uint8_t cmd, uint16_t reg_addr, uint16_t data);
+
 static void _app_sensor_reset_flags(void)
 {
     // 每次开启新事务前，先把上一轮留下的状态清干净

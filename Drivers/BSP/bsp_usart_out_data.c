@@ -10,7 +10,7 @@ usart_out_data_state_t usart_out_data_state = {
     .re_flag = 0,
     .count = 0,
     .error_flag = 0,
-    .sensor_dma_rx_buffer = {0}
+    .usart_out_data_rx_buffer = {0}
 };
 
 // 注意该代码gpio进行了重映射，使用了GPIOC的10和11引脚作为USART3的TX和RX引脚
@@ -52,7 +52,7 @@ static dma_t usart_out_data_dma_rx = {
     .mode = mode_normal,
     .priority = priority_high,
     .m2m = m2m_dis,
-    .peripheral_base_addr = (uint32_t)&(USART_OUT_DATA->DR),
+    .peripheral_base_addr = 0,
     .memory_base_addr = 0 // 运行时配置为 usart_out_data_rx_buffer
 };
 
@@ -74,11 +74,13 @@ void usart_out_data_init(uint32_t baudrate) {
     usart_set_irq(&usart_out_data, usart_it_idle, ENABLE, 1, 0);
 
     // 4. 配置DMA
-    usart_out_data_dma_rx.memory_base_addr = (uint32_t)usart_out_data_state.sensor_dma_rx_buffer;
+    usart_out_data_dma_rx.peripheral_base_addr = (uint32_t)&(USART_OUT_DATA->DR);
+    usart_out_data_dma_rx.memory_base_addr = (uint32_t)usart_out_data_state.usart_out_data_rx_buffer;
     usart_enable_dma(usart_out_data.usartx, USART_DMAReq_Rx);
     dma_init(&usart_out_data_dma_rx);
 
 }
+
 
 void usart_out_data_send_data(uint8_t *data, uint16_t len) {
     usart_send_buffer(usart_out_data.usartx, data, len);
@@ -90,10 +92,10 @@ void usart_out_data_recevie_data(uint8_t *data) {
         if (usart_out_data_state.re_flag == 1 && usart_out_data_state.count > 0)
         {
             data_len = usart_out_data_state.count;
-            memcpy(data, usart_out_data_state.sensor_dma_rx_buffer, data_len);
+            memcpy(data, usart_out_data_state.usart_out_data_rx_buffer, data_len);
             usart_out_data_state.re_flag = 0; // 重置接收标志
             usart_out_data_state.count = 0; // 重置计数器
-            memset(usart_out_data_state.sensor_dma_rx_buffer, 0, USART_OUT_DATA_RX_BUF_SIZE);
+            memset(usart_out_data_state.usart_out_data_rx_buffer, 0, USART_OUT_DATA_RX_BUF_SIZE);
             // 重新启动DMA接收
             DMA_SetCurrDataCounter(usart_out_data_dma_rx.DMAx_Channelx, usart_out_data_dma_rx.buffer_size);
             DMA_Cmd(usart_out_data_dma_rx.DMAx_Channelx, ENABLE);
@@ -101,6 +103,7 @@ void usart_out_data_recevie_data(uint8_t *data) {
             *data = 0; // 没有数据可读时返回0
         }
 }
+
 
 
 /******************************************************************************

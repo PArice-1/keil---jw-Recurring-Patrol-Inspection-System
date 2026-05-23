@@ -55,14 +55,12 @@ void limit_switch_trrigered_action(Motor_t* motor) {
     } lsw_state_t;
 
     static lsw_state_t state = LSW_IDLE;
-    static uint32_t wait_counter = 0;
 
     switch (state) {
         case LSW_IDLE:
             if (limit_switch_triggered == 1) {
                 limit_switch_triggered = 0; // 重置触发标志
                 motor_stop(motor);
-                wait_counter = 0;
                 state = LSW_STOPPED;
             }
             break;
@@ -75,7 +73,6 @@ void limit_switch_trrigered_action(Motor_t* motor) {
         case LSW_DIR_CHANGED: {
             Motor_Dir_e change_dir = (motor->Motor_Dir == FORWARD) ? BACKWARD : FORWARD;
             motor_set_direction(motor, change_dir);
-            wait_counter = 0;
             state = LSW_STARTING;
             break;
         }
@@ -102,4 +99,5 @@ void limit_switch_trrigered_action(Motor_t* motor) {
             break;
     }
 }
+
 

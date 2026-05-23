@@ -2,6 +2,7 @@
 #define __APP_SENSOR_H
 
 #include "stm32f10x.h"
+
 extern uint16_t app_sensor_distance;
 extern uint16_t app_sensor_temperature;
 
@@ -11,4 +12,5 @@ uint16_t app_sensor_get_distance(void);
 uint16_t app_sensor_get_temperature(void);
 
 
-#endif
+#endif /* __APP_SENSOR_H */
+

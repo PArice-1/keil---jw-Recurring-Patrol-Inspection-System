@@ -142,7 +142,7 @@ void gpio_toggle(gpio_t* gpio) {
 
 
 // 设置EXTI中断触发方式
-void gpio_set_exti_trigger(gpio_t* gpio, uint32_t trigger, uint8_t preemption_priority, uint8_t sub_priority) {
+void gpio_set_exti_trigger(gpio_t* gpio, EXTITrigger_TypeDef trigger, uint8_t preemption_priority, uint8_t sub_priority) {
     // AFIO 初始化
     RCC_APB2PeriphClockCmd(RCC_APB2Periph_AFIO, ENABLE);
 
@@ -156,7 +156,7 @@ void gpio_set_exti_trigger(gpio_t* gpio, uint32_t trigger, uint8_t preemption_pr
     EXTI_InitTypeDef exti_init;
     exti_init.EXTI_Line = (1UL << gpio->pin);
     exti_init.EXTI_Mode = EXTI_Mode_Interrupt;
-    exti_init.EXTI_Trigger = trigger; // EXTI_Trigger_Rising, EXTI_Trigger_Falling, or EXTI_Trigger_Rising_Falling
+    exti_init.EXTI_Trigger = (EXTITrigger_TypeDef)trigger; // EXTI_Trigger_Rising, EXTI_Trigger_Falling, or EXTI_Trigger_Rising_Falling
     exti_init.EXTI_LineCmd = ENABLE;
     EXTI_Init(&exti_init);
 

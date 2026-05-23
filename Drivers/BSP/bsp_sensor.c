@@ -56,7 +56,7 @@ dma_t sensor_dma_rx = {
     .mode = mode_normal,
     .priority = priority_high,
     .m2m = m2m_dis,
-    .peripheral_base_addr = (uint32_t)&(SENSOR_USART->DR),
+    .peripheral_base_addr = 0,
     .memory_base_addr = 0 // 运行时配置为 sensor_dma_rx_buffer
 };
 
@@ -74,6 +74,7 @@ void sensor_init(uint32_t baudrate) {
     usart_set_irq(&sensor_usart, usart_it_idle, ENABLE, 1, 0);
 
     // 4. 配置DMA
+    sensor_dma_rx.peripheral_base_addr = (uint32_t)&(SENSOR_USART->DR);
     sensor_dma_rx.memory_base_addr = (uint32_t)sensor_state.sensor_dma_rx_buffer;
     usart_enable_dma(sensor_usart.usartx, USART_DMAReq_Rx);
     dma_init(&sensor_dma_rx);
@@ -81,6 +82,7 @@ void sensor_init(uint32_t baudrate) {
     // 5. 初始时设置为接收模式（RS485）
     SENSOR_RS485_RX_EN();
 }
+
 
 
 void sensor_send_data(uint8_t *data, uint16_t len) {

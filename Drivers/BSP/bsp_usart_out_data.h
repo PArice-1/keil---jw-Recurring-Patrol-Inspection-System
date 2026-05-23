@@ -3,6 +3,7 @@
 
 #include "stm32f10x.h"
 
+// ============================ 串口输出接口定义 ============================
 #define USART_OUT_DATA_RX_BUF_SIZE 256 // 定义接收缓冲区大小
 
 #define USART_OUT_DATA_GPIO_TX_PORT PC
@@ -23,7 +24,7 @@ typedef struct {
     uint8_t re_flag;
     uint16_t count;
     uint8_t error_flag;
-    uint8_t sensor_dma_rx_buffer[USART_OUT_DATA_RX_BUF_SIZE]; // DMA接收缓冲区
+    uint8_t usart_out_data_rx_buffer[USART_OUT_DATA_RX_BUF_SIZE]; // DMA接收缓冲区
 } usart_out_data_state_t;
 
 extern usart_out_data_state_t usart_out_data_state;
@@ -33,3 +34,4 @@ void usart_out_data_send_data(uint8_t *data, uint16_t len);
 
 
 #endif /* __BSP_USART_OUT_DATA_H */
+

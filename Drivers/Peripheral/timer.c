@@ -60,7 +60,7 @@ void MotorPWM_ClearCount(void);
 //  ±÷” πƒ‹
 //=====================================================================
 static void _rcc_config(timer_num_t timer) {
-    if (timer < tim1 || timer > tim8) return;
+    if (timer > tim8) return;
 
     if (timer == tim1) {
         RCC_APB2PeriphClockCmd(RCC_APB2Periph_TIM1, ENABLE);

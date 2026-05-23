@@ -3,11 +3,10 @@
 
 #include "stm32f10x.h"
 
-
 // ============================ 电机控制接口定义 ============================
 // 方向控制 GPIO 定义
-#define MOTOR_DIR_GPIO_PORT  PE
-#define MOTOR_DIR_GPIO_PIN   P12
+#define MOTOR_DIR_GPIO_PORT PE
+#define MOTOR_DIR_GPIO_PIN  P12
 
 //  电机控制 GPIO 定义
 #define MOTOR_EN_GPIO_PORT  PB
@@ -42,7 +41,7 @@ typedef struct
     Motor_En_e Motor_En;              // 电机使能
     uint16_t Speed;                   // 电机速度
 
-    uint32_t Laps_count;            // 电机转圈计数
+    uint32_t Laps_count;             // 电机转圈计数
     uint32_t Pulse_Count;             // pwm脉冲计数
     uint32_t Pulse_Max;               // 脉冲总数
     uint8_t Motor_Flag;               // 电机是否到达位置
@@ -58,3 +57,4 @@ void motor_set_direction(Motor_t *motor, Motor_Dir_e direction);
 void motor_control(Motor_t *motor);
 
 #endif /* __BSP_MOTOR_H */
+
