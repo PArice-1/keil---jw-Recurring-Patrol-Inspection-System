@@ -1,4 +1,5 @@
 .\objects\util_systick.o: Utils\util_systick.c
+.\objects\util_systick.o: Utils\util_systick.h
 .\objects\util_systick.o: .\Libraries\CMSIS\STM32F10x_Device\stm32f10x.h
 .\objects\util_systick.o: .\Libraries\CMSIS\CM3\core_cm3.h
 .\objects\util_systick.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h
@@ -28,4 +29,3 @@
 .\objects\util_systick.o: .\Libraries\STM32F10x_StdPeriph_Driver\inc\stm32f10x_usart.h
 .\objects\util_systick.o: .\Libraries\STM32F10x_StdPeriph_Driver\inc\stm32f10x_wwdg.h
 .\objects\util_systick.o: .\Libraries\STM32F10x_StdPeriph_Driver\inc\misc.h
-.\objects\util_systick.o: Utils\util_systick.h

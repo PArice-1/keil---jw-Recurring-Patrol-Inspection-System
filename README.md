@@ -1,66 +1,77 @@
-﻿# 桌面挂轨机器人自动往复巡检系统 
+# 桌面挂轨机器人 — 往复巡检系统
 
-## 项目描述
+## 概述
+- 本项目实现一台基于 STM32F107 的小型挂轨机器人，在两端限位开关之间自动往返巡检；周期性读取挂载在 RS485 总线上的传感器（先读距离，再读温度），并通过调试串口输出运行信息。
 
-一款基于stm32f107的机器人在两根限位开关定义的轨道区间内自动往复运动。
-机器人从起点出发，遇到终点限位开关自动反向，回到起点后停止。
-在运动过程中，每隔5秒通过超声波雷达采集一次距离数据，并同步采集温传感器数据。所有数据通过串口连接电脑打印输出。
+## 项目功能
+- 电机 PWM 驱动
+- 限位开关中断+去抖、限位状态机
+- 传感器轮询（距离→温度）
+- USART（调试输出）
+- DMA 接收处理
 
----
 
-## 资源使用
-- GPIO
-- TIMER
-- USART
-- 超声波雷达
-- 温度传感器
+## 硬件要求（概览）
+- MCU：STM32F107
+- 电机驱动：PWM（TIM2），方向/使能由 GPIO 控制。关键引脚（对应代码）示例：
+  - PWM 输出：`MOTOR_PWM_GPIO_PIN`（`PA0`，在 `Drivers/Peripheral/timer.h` 定义）
+  - 方向：`PE12`（`Drivers/BSP/bsp_motor.h`）
+  - 使能：`PB11`（`Drivers/BSP/bsp_motor.h`）
+- 限位开关：两个开关连接到 `PC13` / `PC14`（外部中断 EXTI13/14）。
+- 传感器（RS485）：接在 `USART1`（`PA9/PA10` TX/RX），RS485 方向由 `PA12` 控制（代码中 `SENSOR_RS485_EN` 宏）。
+- 调试输出：`USART3`（用于 `printf` 输出，已在代码中重定向）。
 
----
+快速上手（编译与上板）
+1. 打开 Keil 工程（工程文件在仓库根目录）。
+2. 编译并下载固件到目标板。
+3. 连接调试串口（`USART3`），串口参数：`115200, N, 8, 1`。
+   - Windows: 使用 Tera Term / PuTTY
+   - Linux 示例：
 
-## 项目分解
+```bash
+# 替换为你的串口设备名
+socat -d -d FILE:/dev/ttyUSB0,raw,echo=0,b115200 STDOUT
+```
 
-### 电机
-- **使用资源**：GPIO(PA0, PE12, PB11), TIM2
-- **描述**：
-  - **PA0+TIM2(CH1)**：输出PWM控制电机**停止运行和**
-  - **PE12**：输出0，1控制运动方向
-  - **PB11**: 控制电机使能
-- **重要文件**：`Drivers/Peripheral/gpio.c/.h`、`Drivers/Peripheral/timer.c/.h`、`Drivers/BSP/bsp_motor.c/.h`
+运行与预期行为
+- 上电后：电机按照初始方向和设定速度开始运行。
+- 限位行为：当触碰到任一限位开关，系统应执行：停止 → 反向 → 等待限位释放 → 恢复运行。
+- 传感器采集：系统每个周期（代码默认 5 秒）进行一次采集轮：先发距离请求并等待回包，再发温度请求并等待回包。调试串口会输出采集结果。
 
-### 采集超声波数据和温度数据
-- **使用资源**：GPIO, USART
-- **描述**：
-  - 上层cpu发送modebus协议内容，分组使用usart发送给传感器
-  - usart接受中断每次接受一个字节的数据，进入中断之后，处理这个字节，然后状态机进行转移
+关键串口输出（调试信息示例）
+- `Distance: <value>, Temperature: <value>` —— 每 5 秒打印一次缓存的距离和温度（在 `main.c` 中打印）。
+- 若启用了时间戳跟踪（代码中已加入），会出现：
+  - `APP_SENSOR: send_distance @<ms> ms`
+  - `APP_SENSOR: recv_distance @<ms> ms, dist=<value>`
+  - `APP_SENSOR: send_temperature @<ms> ms`
+  - `APP_SENSOR: recv_temperature @<ms> ms, temp=<value>`
 
----
+如何测试（建议测试步骤）
+1. 上电并观察串口，确认每 5 秒能看到 `Distance/Temperature` 的打印。
+2. 人为触发限位开关，观察电机反向与恢复流程（同时观察串口无异常错误）。
+3. 若要测传感器延时，观察 `APP_SENSOR` 的时间戳序列，计算发送到接收的延迟：
+   - 距离延时 = `recv_distance_time - send_distance_time`
+   - 温度延时 = `recv_temperature_time - send_temperature_time`
+   - 单轮总耗时 = `recv_temperature_time - send_distance_time`
 
-## 当前电机运行逻辑检查结果（2026-05-19）
+常见问题与排查要点
+- 若长时间没有 `recv_*` 输出：检查 RS485 方向控制、TX/RX 物理连线、传感器供电。
+- 若收到回包但 CRC 校验失败：检查 Modbus 帧格式和线缆干扰。
+- 若限位触发后不能恢复：检查 EXTI 中断是否触发（可在 `Core/stm32f10x_it.c` 打点或加额外串口输出调试）。
 
-### 检查结论
-- 从当前代码逻辑看，电机控制链路已经打通，可实现基础运行与限位触发后的非阻塞反向。
-- 未在本次检查中进行 Keil 完整编译和实机上电联调，结论基于代码静态检查与文件级诊断。
+当前已知限制与改进建议
+- 当前实现没有为单次传感器请求设置超时重试机制（可能在传感器不响应时导致本轮挂起）。建议增加超时（200–500 ms）与 1–2 次重试策略。
+- 建议后续改进：传感器响应统计（平均/最大/失败率）以及可配置的采样周期。
 
-### 当前控制链路
-- `main` 初始化顺序：`NVIC_PriorityGroupConfig` -> `util_systick_init` -> `limit_switch_init` -> `motor_init` -> `motor_start`。
-- 限位触发流程：
-  - EXTI13/14 中断将 `limit_switch_exti_triggered` 置 1。
-  - `SysTick_Handler` 进行 1ms 去抖采样，满足阈值后将 `limit_switch_triggered` 置 1。
-  - 主循环持续调用 `limit_switch_trrigered_action` 状态机，执行停机、反向、等待释放、重启。
+代码位置速查
+- 主程序入口：`Application/main.c`
+- 传感器逻辑：`Application/app_sensor.c`
+- 限位/中断：`Drivers/BSP/bsp_limit_switch.c`、`Core/stm32f10x_it.c`
+- 电机驱动：`Drivers/BSP/bsp_motor.c`
 
-### 关键文件
-- `Application/main.c`
-- `Core/stm32f10x_it.c`
-- `Drivers/BSP/bsp_limit_switch.c`
-- `Drivers/BSP/bsp_motor.c`
+如何贡献
+- 如果你想让我实现超时重试或统计功能，回复 "实现超时" 或 "加统计"，我会提交对应补丁。
 
-### 已知注意点
-- 限位开关输入为上拉输入，当前按下判定为低电平（0）。若硬件为相反电平逻辑，请同步调整触发条件。
-
-### 建议上板验证步骤
-1. 编译并下载固件。
-2. 上电后观察电机是否按设定方向和速度运行。
-3. 触发右/左限位开关，观察电机是否执行：停机 -> 反向 -> 等待开关释放 -> 重启。
-4. 连续多次触发，确认无卡死、无抖动误触发。
-5. 若触发敏感度不合适，调整 `Core/stm32f10x_it.c` 中 `DETECTION_NUM` 和 `ACCEPTION_MIN_NUM`。
+联系方式
+- 在仓库中直接发 issue 或把串口日志片段粘贴到对话里，我会协助分析。
 

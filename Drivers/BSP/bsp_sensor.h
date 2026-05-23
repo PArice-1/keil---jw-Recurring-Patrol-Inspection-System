@@ -26,11 +26,22 @@
 #define SENSOR_DMA_RX_CHANNEL DMA1_Channel5
 #define SENSOR_DMA_RX_BUFFER_SIZE 256
 
-extern uint16_t received_len; // 接收数据长度，供外部访问
-extern uint8_t re_flag; // 接收完成标志，供外部访问
+typedef struct {
+    uint8_t busy;
+    uint8_t re_flag;
+    uint8_t dis_flag;
+    uint8_t temp_flag;
+    uint16_t count;
+    uint8_t error_flag;
+    uint8_t sensor_dma_rx_buffer[SENSOR_DMA_RX_BUFFER_SIZE]; // DMA接收缓冲区
+} sensor_state_t;
+
+extern sensor_state_t sensor_state;
+
 
 void sensor_init(uint32_t baudrate);
 void sensor_send_data(uint8_t *data, uint16_t len);
+void sensor_restart_rx(void);
 
 
 #endif /* __BSP_SENSOR */

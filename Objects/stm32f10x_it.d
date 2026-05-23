@@ -34,3 +34,4 @@
 .\objects\stm32f10x_it.o: .\Drivers\BSP\bsp_limit_switch.h
 .\objects\stm32f10x_it.o: .\Drivers\Peripheral\gpio.h
 .\objects\stm32f10x_it.o: .\Drivers\BSP\bsp_sensor.h
+.\objects\stm32f10x_it.o: .\Utils\util_systick.h

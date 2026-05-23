@@ -154,6 +154,7 @@ void PendSV_Handler(void)
 
 #include "stm32f10x.h"
 #include "bsp.h"
+#include "util_systick.h"
 
 extern Motor_t motor;
 
@@ -169,7 +170,7 @@ void TIM2_IRQHandler(void)
         if (motor.Pulse_Count >= motor.Pulse_Max) {
             motor.Pulse_Count = 0; // 重置计数器
             motor.Laps_count++; // 转圈计数 +1
-            if (PULSE_NUM == 3) { // 没三圈测试一次
+      if (motor.Laps_count >= 3) { // 三圈测试一次
                 motor.Motor_Flag = 1; // 到达位置
             }
         }
@@ -204,6 +205,8 @@ void EXTI15_10_IRQHandler(void) {
 
 void SysTick_Handler(void) // 1ms 中断一次
 {
+    tick_count++; // 系统滴答计数器 +1
+
     // =========== start of lw ==================
     // limit switch part
     static uint8_t lw_count = 0;
@@ -250,7 +253,23 @@ void USART1_IRQHandler(void) {
 
         // 关闭DMA，获取接收数据长度，处理数据
         DMA_Cmd(SENSOR_DMA_RX_CHANNEL, DISABLE);
-        received_len = SENSOR_DMA_RX_BUFFER_SIZE - DMA_GetCurrDataCounter(SENSOR_DMA_RX_CHANNEL);
-        re_flag = 1; // 设置接收完成标志
+        sensor_state.count = SENSOR_DMA_RX_BUFFER_SIZE - DMA_GetCurrDataCounter(SENSOR_DMA_RX_CHANNEL);
+        sensor_state.re_flag = 1; // 设置接收完成标志
+    }
+}
+
+void USART3_IRQHandler(void) {
+    if (USART_GetITStatus(USART3, USART_IT_IDLE) != RESET)
+    {
+        // 清除IDLE中断标志
+        uint32_t temp;
+        temp = USART3->SR; // 读取SR寄存器
+        temp = USART3->DR; // 读取DR寄存器，完成清除
+        (void)temp; // 防止编译器优化掉
+
+        // 关闭DMA，获取接收数据长度，处理数据
+        DMA_Cmd(USART_OUT_DATA_DMA_RX_CHANNEL, DISABLE);
+        usart_out_data_state.count = USART_OUT_DATA_RX_BUF_SIZE - DMA_GetCurrDataCounter(USART_OUT_DATA_DMA_RX_CHANNEL);
+        usart_out_data_state.re_flag = 1; // 设置接收完成标志
     }
 }

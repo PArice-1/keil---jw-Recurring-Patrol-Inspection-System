@@ -61,7 +61,7 @@ typedef enum {
 /*-------- struct definitions --------*/
 typedef struct {
     DMA_TypeDef* DMAx;                    /*定义DMA外设*/
-    DMA_Channel_TypeDef* DMAy_Channelx;   /*定义DMA通道*/
+    DMA_Channel_TypeDef* DMAx_Channelx;   /*定义DMA通道*/
     uint32_t peripheral_base_addr;        /*外设基地址（指针宽度类型）*/
     uint32_t memory_base_addr;            /*内存基地址（指针宽度类型）*/
     dma_dir_e dir;
@@ -75,6 +75,6 @@ typedef struct {
     dma_m2m_e m2m;
 } dma_t;
 
-
+void dma_init(dma_t* dma);
 
 #endif /* __DMA_H */

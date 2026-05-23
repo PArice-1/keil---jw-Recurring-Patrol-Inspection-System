@@ -68,5 +68,6 @@ void usart_set_irq(usart_t *usart, usart_it_e usart_it, FunctionalState state, u
 void usart_send_data(USART_TypeDef *usartx, uint16_t data);
 void usart_send_buffer(USART_TypeDef *usartx, uint8_t *buf, uint16_t len);
 void usart_receive_data(USART_TypeDef *usartx, uint16_t *data);
+void usart_enable_dma(USART_TypeDef *usartx, uint16_t dma_req);
 
 #endif /* __USART_H */

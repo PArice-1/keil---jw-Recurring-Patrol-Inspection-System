@@ -597,6 +597,13 @@
         </Group>
         <Group>
           <GroupName>Application</GroupName>
+          <Files>
+            <File>
+              <FileName>app_sensor.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Application\app_sensor.c</FilePath>
+            </File>
+          </Files>
         </Group>
         <Group>
           <GroupName>Project</GroupName>

@@ -177,3 +177,4 @@ void gpio_set_exti_trigger(gpio_t* gpio, uint32_t trigger, uint8_t preemption_pr
     nvic_init.NVIC_IRQChannelCmd = ENABLE;
     NVIC_Init(&nvic_init);
 }
+

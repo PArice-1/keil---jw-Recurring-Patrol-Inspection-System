@@ -3,8 +3,15 @@
 #include "dma.h"
 #include "gpio.h"
 
-uint16_t received_len = 0; // 接收数据长度，供外部访问
-uint8_t re_flag = 0; // 接收完成标志，供外部访问
+sensor_state_t sensor_state = {
+    .busy = 0,
+    .re_flag = 0,
+    .dis_flag = 0,
+    .temp_flag = 0,
+    .count = 0,
+    .error_flag = 0,
+    .sensor_dma_rx_buffer = {0}
+};
 
 gpio_t sensor_tx_gpio = {
     .port = SENSOR_GPIO_TX_PORT,
@@ -24,6 +31,7 @@ gpio_t sensor_rs485_en_gpio = {
     .mode = GPIO_OUT_PP,
     .speed = SPEED_50M
 };
+
 usart_t sensor_usart = {
     .usartx = SENSOR_USART,
     .baudrate = SENSOR_BAUDRATE, // 运行时配置
@@ -35,11 +43,10 @@ usart_t sensor_usart = {
 };
 
 
-uint8_t sensor_dma_rx_buffer[SENSOR_DMA_RX_BUFFER_SIZE];
 
 dma_t sensor_dma_rx = {
     .DMAx = SENSOR_DMA,
-    .DMAy_Channelx = SENSOR_DMA_RX_CHANNEL,
+    .DMAx_Channelx = SENSOR_DMA_RX_CHANNEL,
     .dir = dir_peripheral_src,
     .buffer_size = SENSOR_DMA_RX_BUFFER_SIZE,
     .peripheral_inc = peripheral_inc_dis,
@@ -67,7 +74,7 @@ void sensor_init(uint32_t baudrate) {
     usart_set_irq(&sensor_usart, usart_it_idle, ENABLE, 1, 0);
 
     // 4. 配置DMA
-    sensor_dma_rx.memory_base_addr = (uint32_t)sensor_dma_rx_buffer;
+    sensor_dma_rx.memory_base_addr = (uint32_t)sensor_state.sensor_dma_rx_buffer;
     usart_enable_dma(sensor_usart.usartx, USART_DMAReq_Rx);
     dma_init(&sensor_dma_rx);
 
@@ -80,6 +87,13 @@ void sensor_send_data(uint8_t *data, uint16_t len) {
     SENSOR_RS485_TX_EN(); // 切换到发送模式
     usart_send_buffer(sensor_usart.usartx, data, len);
     SENSOR_RS485_RX_EN(); // 切换回接收模式
+}
+
+void sensor_restart_rx(void) {
+    sensor_state.count = 0;
+    sensor_state.re_flag = 0;
+    DMA_SetCurrDataCounter(sensor_dma_rx.DMAx_Channelx, sensor_dma_rx.buffer_size);
+    DMA_Cmd(sensor_dma_rx.DMAx_Channelx, ENABLE);
 }
 
 
